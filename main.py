@@ -58,8 +58,14 @@ entries = {}
 
 
 def _price_bps(num_vq, num_vt, den_vq, den_vt):
-    """(num_vq / num_vt) / (den_vq / den_vt) in basis points, integer math."""
-    if num_vt <= 0 or den_vq <= 0 or den_vt <= 0:
+    """(num_vq / num_vt) / (den_vq / den_vt) in basis points, integer math.
+
+    Any non-positive reserve input is degenerate data, not a price: return
+    0 so callers take their existing skip path instead of letting a zero
+    or negative quote reserve produce a negative ratio that flows into
+    entry/exit decisions.
+    """
+    if num_vq <= 0 or num_vt <= 0 or den_vq <= 0 or den_vt <= 0:
         return 0
     return (num_vq * den_vt * 10000) // (num_vt * den_vq)
 
